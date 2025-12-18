@@ -1,8 +1,6 @@
 import { Module, DynamicModule, Provider, Global } from '@nestjs/common';
 import { ChapaService } from './chapa.service';
-import {
-  CHAPA_OPTIONS,
-} from './constants';
+import { CHAPA_OPTIONS } from './constants';
 import {
   ChapaOptions,
   ChapaAsyncOptions,
@@ -13,7 +11,7 @@ import { HttpModule } from '@nestjs/axios';
 
 @Global()
 @Module({
-  imports:[HttpModule],
+  imports: [HttpModule],
   providers: [ChapaService],
   exports: [ChapaService],
 })
@@ -21,12 +19,12 @@ export class ChapaModule {
   /**
    * Registers a configured Chapa Module for import into the current module
    */
-  public static register(
-    options: ChapaOptions,
-  ): DynamicModule {
+  public static register(options: ChapaOptions): DynamicModule {
     return {
       module: ChapaModule,
-      providers: createChapaProviders(options),
+      imports: [ChapaModule],
+      providers: [...createChapaProviders(options), ChapaService],
+      exports: [ChapaService],
     };
   }
 
@@ -34,20 +32,16 @@ export class ChapaModule {
    * Registers a configured Chapa Module for import into the current module
    * using dynamic options (factory, etc)
    */
-  public static registerAsync(
-    options: ChapaAsyncOptions,
-  ): DynamicModule {
+  public static registerAsync(options: ChapaAsyncOptions): DynamicModule {
     return {
       module: ChapaModule,
-      providers: [
-        ...this.createProviders(options),
-      ],
+      imports: [HttpModule],
+      providers: [...this.createProviders(options), ChapaService],
+      exports: [ChapaService],
     };
   }
 
-  private static createProviders(
-    options: ChapaAsyncOptions,
-  ): Provider[] {
+  private static createProviders(options: ChapaAsyncOptions): Provider[] {
     if (options.useExisting || options.useFactory) {
       return [this.createOptionsProvider(options)];
     }
@@ -61,9 +55,7 @@ export class ChapaModule {
     ];
   }
 
-  private static createOptionsProvider(
-    options: ChapaAsyncOptions,
-  ): Provider {
+  private static createOptionsProvider(options: ChapaAsyncOptions): Provider {
     if (options.useFactory) {
       return {
         provide: CHAPA_OPTIONS,
@@ -74,11 +66,10 @@ export class ChapaModule {
 
     // For useExisting...
     return {
-  provide: CHAPA_OPTIONS,
+      provide: CHAPA_OPTIONS,
       useFactory: async (optionsFactory: ChapaOptionsFactory) =>
         await optionsFactory.createChapaOptions(),
       inject: [options.useExisting || options.useClass],
     };
   }
-
- }
+}
