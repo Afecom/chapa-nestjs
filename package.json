@@ -34,8 +34,8 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@nestjs/common": "^9.0.11"
-  },
+  "@nestjs/common": "^9 || ^10 || ^11"
+},
   "dependencies": {
     "@nestjs/axios": "^0.1.0",
     "nanoid": "^3.0.0",
