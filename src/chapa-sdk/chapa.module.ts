@@ -22,7 +22,7 @@ export class ChapaModule {
   public static register(options: ChapaOptions): DynamicModule {
     return {
       module: ChapaModule,
-      imports: [ChapaModule],
+      imports: [HttpModule],
       providers: [...createChapaProviders(options), ChapaService],
       exports: [ChapaService],
     };
